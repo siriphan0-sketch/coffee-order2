@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Coffee Order Online · แชร์ร่วมกันทั้งองค์กร</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f5f0ea;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .order-card {
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6b3e1c 0%, #8b5a2b 100%);
+            padding: 1.6rem 2rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 8px;
+        }
+
+        .online-badge {
+            background: #06C755;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-top: 10px;
+        }
+
+        .form-content {
+            padding: 2rem 2rem 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #7b4a2e;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            font-size: 0.95rem;
+            border: 1.5px solid #e9dfd4;
+            border-radius: 1.2rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #b87c4a;
+        }
+
+        .sweet-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sweet-option, .temp-btn {
+            flex: 1;
+            text-align: center;
+            background: #fef8f0;
+            border: 1.5px solid #eddabc;
+            border-radius: 2rem;
+            padding: 0.7rem 0.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #7b4a2e;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sweet-option.selected, .temp-btn.selected {
+            background: #8b5a2b;
+            border-color: #6b3e1c;
+            color: white;
+        }
+
+        .temp-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: #06C755;
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 2rem;
+            margin-top: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .order-btn:hover {
+            background: #05aa49;
+            transform: translateY(-2px);
+        }
+
+        .recent-preview {
+            border-top: 1px solid #f0e4d8;
+            background: #ffffff;
+            padding: 1.2rem 2rem 1.6rem;
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .recent-header h3 {
+            font-size: 0.85rem;
+            color: #6b3e1c;
+            background: #faf3ea;
+            padding: 5px 14px;
+            border-radius: 30px;
+        }
+
+        .refresh-btn {
+            background: #f7ede4;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            color: #8b5a2b;
+        }
+
+        .order-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            background: #fefaf6;
+            margin-bottom: 8px;
+            padding: 10px 12px;
+            border-radius: 1rem;
+            border-left: 4px solid #c29a6b;
+        }
+
+        .order-name {
+            font-weight: 800;
+            color: #6b3e1c;
+        }
+
+        .order-meta {
+            font-size: 0.7rem;
+            color: #9b7656;
+            margin-top: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #b48a5c;
+            padding: 1rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c241a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 550px) {
+            .form-content, .recent-preview {
+                padding-left: 1.2rem;
+                padding-right: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="order-card">
+    <div class="header">
+        <h1><span>☕</span> คอฟฟี่ ออร์เดอร์</h1>
+        <p>ระบบสั่งกาแฟออนไลน์ · ดูออเดอร์ร่วมกันทั้งองค์กร</p>
+        <div class="online-badge">🔴 LIVE · แชร์ข้อมูลออนไลน์</div>
+    </div>
+
+    <div class="form-content">
+        <div class="input-group">
+            <label>👤 ชื่อผู้สั่ง</label>
+            <input type="text" id="customerName" placeholder="พิมพ์ชื่อของคุณ">
+        </div>
+
+        <div class="input-group">
+            <label>📋 เมนู</label>
+            <input type="text" id="menuName" placeholder="เช่น อเมริกาโน, ลาเต้, ชาเขียว">
+        </div>
+
+        <div class="input-group">
+            <label>🍯 ความหวาน</label>
+            <div class="sweet-row" id="sweetOptions"></div>
+        </div>
+
+        <div class="input-group">
+            <label>🌡️ อุณหภูมิ</label>
+            <div class="temp-group" id="tempOptions">
+                <div data-temp="ร้อน" class="temp-btn">🔥 ร้อน</div>
+                <div data-temp="เย็น" class="temp-btn">❄️ เย็น</div>
+                <div data-temp="ปั่น" class="temp-btn">🌀 ปั่น</div>
+            </div>
+        </div>
+
+        <button class="order-btn" id="saveOrderBtn">
+            💚 สั่งเลย · บันทึกออนไลน์
+        </button>
+    </div>
+
+    <div class="recent-preview">
+        <div class="recent-header">
+            <h3>📋 คำสั่งทั้งหมด (ทุกคน)</h3>
+            <button class="refresh-btn" id="refreshBtn">🔄 รีเฟรช</button>
+        </div>
+        <div id="orderListContainer" class="order-list">
+            <div class="loading">กำลังโหลดออเดอร์...</div>
+        </div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-msg">✅ บันทึกสำเร็จ</div>
+
+<script>
+    // 🔧 ใส่ URL ที่ได้จาก Google Apps Script ตรงนี้!!!
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzk2QqCaUyqL7GpqaevUwkNU0v7Ja7z-ruDSCa9s6A8FB6Y4L_F5VthXhtfrL4fSsht1g/exec";
+    
+    // ถ้ายังไม่ได้เปลี่ยน ให้เตือน
+    if (SCRIPT_URL === "https://script.google.com/macros/s/AKfycbzk2QqCaUyqL7GpqaevUwkNU0v7Ja7z-ruDSCa9s6A8FB6Y4L_F5VthXhtfrL4fSsht1g/exec") {
+        console.warn("⚠️ กรุณาเปลี่ยน SCRIPT_URL เป็น URL ที่ได้จาก Google Apps Script");
+    }
+
+    let sweetLevel = "50%";
+    let tempChoice = "ร้อน";
+
+    // โหลดออเดอร์จาก Google Sheets
+    async function loadOrders() {
+        const container = document.getElementById("orderListContainer");
+        container.innerHTML = '<div class="loading">📡 กำลังโหลด...</div>';
+        
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const orders = await response.json();
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:#b48a5c;padding:1rem;">✨ ยังไม่มีออเดอร์ กดปุ่มเขียวเพื่อสั่ง ✨</div>';
+                return;
+            }
+            
+            let html = "";
+            for (let order of orders) {
+                html += `
+                    <div class="order-item">
+                        <div class="order-name">${escapeHtml(order.name)} · ${escapeHtml(order.menu)}</div>
+                        <div class="order-meta">
+                            🍬 ${order.sweetness} &nbsp;| 🌡️ ${order.temp} &nbsp;| 🕒 ${order.timestamp}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        } catch (error) {
+            console.error(error);
+            container.innerHTML = '<div style="text-align:center;color:#e74c3c;padding:1rem;">❌ โหลดข้อมูลไม่สำเร็จ ตรวจสอบ URL หรืออินเทอร์เน็ต</div>';
+        }
+    }
+
+    // บันทึกออเดอร์ใหม่
+    async function saveOrder(name, menu, sweetness, temp) {
+        if (!name.trim()) {
+            showToast("⚠️ กรุณากรอกชื่อผู้สั่ง");
+            return false;
+        }
+        if (!menu.trim()) {
+            showToast("☕ กรุณาพิมพ์เมนู");
+            return false;
+        }
+        
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",  // จำเป็นสำหรับ Google Apps Script
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    menu: menu.trim(),
+                    sweetness: sweetness,
+                    temp: temp
+                })
+            });
+            
+            showToast("✅ บันทึกสำเร็จ! อัปเดตออเดอร์อัตโนมัติ");
+            await loadOrders(); // โหลดใหม่ทันที
+            return true;
+            
+        } catch (error) {
+            console.error(error);
+            showToast("❌ บันทึกไม่สำเร็จ ตรวจสอบ URL");
+            return false;
+        }
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toastMsg");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // สร้างปุ่มความหวาน
+    function initSweetButtons() {
+        const container = document.getElementById("sweetOptions");
+        const values = ["0%", "25%", "50%", "75%", "100%", "200%"];
+        container.innerHTML = "";
+        values.forEach(val => {
+            const btn = document.createElement("div");
+            btn.className = "sweet-option";
+            if (val === sweetLevel) btn.classList.add("selected");
+            btn.textContent = val;
+            btn.onclick = () => {
+                document.querySelectorAll(".sweet-option").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                sweetLevel = val;
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function initTempButtons() {
+        const btns = document.querySelectorAll(".temp-btn");
+        btns.forEach(btn => {
+            const val = btn.getAttribute("data-temp");
+            if (val === tempChoice) btn.classList.add("selected");
+            btn.onclick = () => {
+                btns.forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+                tempChoice = val;
+            };
+        });
+    }
+
+    // จัดการการสั่ง
+    async function handleSave() {
+        const name = document.getElementById("customerName").value;
+        const menu = document.getElementById("menuName").value;
+        
+        const success = await saveOrder(name, menu, sweetLevel, tempChoice);
+        if (success) {
+            document.getElementById("customerName").value = "";
+            document.getElementById("menuName").value = "";
+            document.getElementById("customerName").focus();
+        }
+    }
+
+    // โหลดครั้งแรก และ refresh ทุก 5 วินาที (อัตโนมัติ)
+    let autoRefreshInterval;
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        initSweetButtons();
+        initTempButtons();
+        
+        // โหลดข้อมูลครั้งแรก
+        loadOrders();
+        
+        // Auto-refresh ทุก 5 วินาที (เห็นออเดอร์ใหม่แบบ Real-time)
+        autoRefreshInterval = setInterval(loadOrders, 5000);
+        
+        document.getElementById("saveOrderBtn").onclick = handleSave;
+        document.getElementById("refreshBtn").onclick = loadOrders;
+        
+        // กด Enter ได้
+        const nameField = document.getElementById("customerName");
+        const menuField = document.getElementById("menuName");
+        nameField.onkeypress = (e) => { if (e.key === "Enter") handleSave(); };
+        menuField.onkeypress = (e) => { if (e.key === "Enter") handleSave(); };
+    });
+</script>
+</body>
+</html>
